@@ -1,0 +1,11 @@
+experiment,layout,events,baseline_mode,comparison_mode,baseline_ns_per_charge,comparison_ns_per_charge,comparison_vs_baseline_pct,comparison_speedup_baseline_over_comparison
+locality,aos,4096,direct,indexed,13.707988817,14.251945627,3.9682,0.961833
+locality,aos,4096,indexed,shuffled,14.251945627,15.324875290,7.5283,0.929988
+locality,soa,4096,direct,indexed,13.615834329,13.669269734,0.3925,0.996091
+locality,soa,4096,indexed,shuffled,13.669269734,15.036155307,9.9997,0.909093
+branch,aos,4096,alternating,shuffled50,8.741944359,11.273845401,28.9627,0.775418
+locality,aos,1000000,direct,indexed,13.603566600,14.143431800,3.9686,0.961829
+locality,aos,1000000,indexed,shuffled,14.143431800,56.574128600,300.0028,0.249998
+locality,soa,1000000,direct,indexed,13.733180900,14.086074700,2.5696,0.974947
+locality,soa,1000000,indexed,shuffled,14.086074700,63.406155800,350.1336,0.222156
+branch,aos,1000000,alternating,shuffled50,9.133302000,12.099921300,32.4813,0.754823

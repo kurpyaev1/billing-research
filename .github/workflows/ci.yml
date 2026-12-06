@@ -1,0 +1,21 @@
+name: C++ build and tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publication preflight
+        run: python3 tools/preflight_publication.py
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y g++ cmake ninja-build libgtest-dev python3 binutils
+      - name: Configure Release
+        run: cmake -S . -B build/Release -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - name: Build
+        run: cmake --build build/Release --parallel 2
+      - name: CTest
+        run: ctest --test-dir build/Release --output-on-failure --parallel 2

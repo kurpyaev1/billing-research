@@ -1,0 +1,11 @@
+# Keep source and documentation line endings consistent across Windows and Linux.
+*.cpp text eol=lf
+*.hpp text eol=lf
+*.h text eol=lf
+*.cmake text eol=lf
+CMakeLists.txt text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.sh text eol=lf
+*.csv text eol=lf

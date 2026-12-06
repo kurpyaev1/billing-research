@@ -1,0 +1,66 @@
+# Build products and IDE-generated state.
+/build/
+/build-*/
+/cmake-build-*/
+/out/
+/compile_commands.json
+/.vscode/
+/.idea/
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.exe
+*.dll
+*.pdb
+
+# Measurements and machine-specific diagnostics.
+# Retain the original results locally; publication does not delete them.
+/results/*
+!/results/README.md
+/docs/validation/
+
+# Generated artifacts, old patch installers and backups.
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.bak
+*.before_diag
+*.orig
+*.rej
+*.tmp
+*.swp
+*~
+/PATCH-CP1-STAGE-07.diff
+/README-CP1-*.md
+/README-STAGE*.md
+
+# Python and local secrets.
+__pycache__/
+*.py[cod]
+/.pytest_cache/
+/.venv/
+/venv/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local tooling and environment artefacts.
+.DS_Store
+*.log
+*.core
+core
+*.gcda
+*.gcno
+
+# Never commit credentials or local experiment artefacts.
+*.token
+*.secret
+id_rsa*
+id_ed25519*

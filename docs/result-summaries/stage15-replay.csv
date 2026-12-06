@@ -1,0 +1,9 @@
+events,layout,kernel,two_cores_vs_single_speedup,two_cores_vs_smt_speedup,two_cores_faster_than_smt
+1000000,aos,scalar_opt,1.39452,1.08155,True
+1000000,aos,simd,1.24387,1.112,True
+1000000,soa,scalar_opt,1.4679,1.11706,True
+1000000,soa,simd,1.19745,1.22695,True
+10000000,aos,scalar_opt,1.41533,1.0914,True
+10000000,aos,simd,1.22151,1.09554,True
+10000000,soa,scalar_opt,1.39155,1.11542,True
+10000000,soa,simd,1.20374,1.24109,True
