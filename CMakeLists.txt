@@ -6,10 +6,10 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Original environment probe remains unchanged.
-add_executable(cpu_probe src/main.cpp)
+# Optional environment check. Measurement programs live in cpu/benchmarks/.
+add_executable(cpu_probe src/cpu_probe.cpp)
 
-# Reference calculation. This library and its financial semantics are unchanged.
+# Shared reference calculation.
 add_library(cpu_tariff STATIC cpu/src/tariff.cpp)
 target_include_directories(cpu_tariff PUBLIC cpu/include)
 

@@ -64,24 +64,27 @@ TEST(LayoutCallExperiment, FieldsMatchReferenceOnBoundaries) {
 
 TEST(LayoutCallExperiment, RejectsNegativeValuesWithSameException) {
     for (const auto& input : std::vector<TariffInput>{{-1, 0, 0}, {0, -1, 0}, {0, 0, -1}}) {
-        EXPECT_THROW(calculate_charge(input), std::invalid_argument);
-        EXPECT_THROW(calculate_charge_fields(input.quantity, input.unit_price_minor,
-                                            input.fixed_fee_minor), std::invalid_argument);
+        EXPECT_THROW(static_cast<void>(calculate_charge(input)), std::invalid_argument);
+        EXPECT_THROW(static_cast<void>(calculate_charge_fields(
+                         input.quantity, input.unit_price_minor, input.fixed_fee_minor)),
+                     std::invalid_argument);
     }
 }
 
 TEST(LayoutCallExperiment, RejectsMultiplicationOverflow) {
     const TariffInput input{max_value, 2, 0};
-    EXPECT_THROW(calculate_charge(input), std::overflow_error);
-    EXPECT_THROW(calculate_charge_fields(input.quantity, input.unit_price_minor,
-                                        input.fixed_fee_minor), std::overflow_error);
+    EXPECT_THROW(static_cast<void>(calculate_charge(input)), std::overflow_error);
+    EXPECT_THROW(static_cast<void>(calculate_charge_fields(
+                     input.quantity, input.unit_price_minor, input.fixed_fee_minor)),
+                 std::overflow_error);
 }
 
 TEST(LayoutCallExperiment, RejectsAdditionOverflow) {
     const TariffInput input{1, max_value, 1};
-    EXPECT_THROW(calculate_charge(input), std::overflow_error);
-    EXPECT_THROW(calculate_charge_fields(input.quantity, input.unit_price_minor,
-                                        input.fixed_fee_minor), std::overflow_error);
+    EXPECT_THROW(static_cast<void>(calculate_charge(input)), std::overflow_error);
+    EXPECT_THROW(static_cast<void>(calculate_charge_fields(
+                     input.quantity, input.unit_price_minor, input.fixed_fee_minor)),
+                 std::overflow_error);
 }
 
 TEST(LayoutCallExperiment, RejectsShortAoSOutput) {
