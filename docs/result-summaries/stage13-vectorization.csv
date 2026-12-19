@@ -1,0 +1,12 @@
+source,config,vectorized_messages,missed_messages,paddq_in_object,pmulld_in_object,compiler_exit
+cpu/src/layout.cpp,generic,1,55,0,0,0
+cpu/src/layout.cpp,ivybridge,4,49,0,0,0
+cpu/src/layout_call_experiment.cpp,generic,0,14,0,0,0
+cpu/src/layout_call_experiment.cpp,ivybridge,0,14,0,0,0
+cpu/src/charge_fields_diagnostic.cpp,generic,0,12,0,0,0
+cpu/src/charge_fields_diagnostic.cpp,ivybridge,0,12,0,0,0
+cpu/src/layout_batch.cpp,generic,0,43,0,0,0
+cpu/src/layout_batch.cpp,ivybridge,0,43,0,0,0
+cpu/experiments/simd_kernels.cpp,generic,2,0,1,0,0
+cpu/experiments/simd_kernels.cpp,ivybridge,3,0,1,2,0
+cpu/experiments/simd_kernels.cpp,ivybridge_no_vectorizer,0,0,0,0,0

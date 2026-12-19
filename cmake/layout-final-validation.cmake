@@ -16,6 +16,7 @@ add_custom_target(run_layout_final_validation
         --skip-build
     DEPENDS
         tariff_tests layout_tests layout_call_tests
+        layout_benchmark layout_call_benchmark
         layout_call_perf_benchmark layout_cache_sweep_benchmark
         layout_access_branch_tests layout_access_branch_benchmark
         layout_batch_tests layout_batch_benchmark layout_simd_probe
