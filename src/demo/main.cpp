@@ -140,8 +140,12 @@ void run() {
 
 int main() {
 #ifdef _WIN64
-    SetConsoleOutputCP(CP_UTF8);
-    SetConsoleCP(CP_UTF8);
+    // Keep an existing terminal's settings intact after the demo closes.
+    struct ConsoleEncoding {
+        const UINT previous = GetConsoleOutputCP();
+        ConsoleEncoding() { if (previous) SetConsoleOutputCP(CP_UTF8); }
+        ~ConsoleEncoding() { if (previous) SetConsoleOutputCP(previous); }
+    } console_encoding;
 #endif
     try {
         demo::run();

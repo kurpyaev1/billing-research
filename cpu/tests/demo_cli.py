@@ -137,12 +137,15 @@ class Demo(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="КП 1 ") as directory:
             exe = Path(shutil.copy2(PROGRAM, directory))
             env = dict(os.environ, PATH="")
-            commands = "2\n\n" + "".join(f"{topic}\n1\n" for topic in range(3, 8)) + "0\n"
+            commands = "2\n\n" + "".join(f"{topic}\n{size}\n" for topic in range(3, 8)
+                                         for size in (1, 2, 3)) + "0\n"
             result = subprocess.run([str(exe)], input=commands, cwd=directory, env=env,
                                     capture_output=True, encoding="utf-8", timeout=20)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("38000 коп.", result.stdout)
-            self.assertEqual(result.stdout.count("Поэлементная сверка"), 5 if len(affinity()) > 1 else 4)
+            self.assertEqual(result.stdout.count("Поэлементная сверка"), 15 if len(affinity()) > 1 else 12)
+            self.assertIn("Всего — 36000000 байт", result.stdout)
+            self.assertIn("Всего — 32000000 байт", result.stdout)
             self.assertEqual(os.listdir(directory), [exe.name])
 
     def test_quiz(self):

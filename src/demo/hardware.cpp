@@ -174,11 +174,14 @@ void show_hardware() {
 #else
     std::cout << "\nLinux x86-64";
 #endif
+    unsigned a, b, c, d;
+    const bool sse2 = __get_cpuid(1, &a, &b, &c, &d) && (d & bit_SSE2);
     std::cout << "\nПроцессор — " << (h.model.empty() ? "нет данных" : h.model)
+              << "\nПоддержка SSE2 — " << (sse2 ? "да" : "не подтверждена")
               << "\nДоступно физических ядер — " << (h.cores ? std::to_string(h.cores) : "нет данных")
               << "\nДоступно логических процессоров — "
               << (h.cpus.empty() ? "нет данных" : std::to_string(h.cpus.size()))
-              << "\nКэш одного процессора (по одному экземпляру каждого уровня)\n";
+              << "\nКэш-память (по одному экземпляру каждого уровня)\n";
     for (std::size_t i = 0; i < names.size(); ++i) {
         std::cout << "  " << names[i] << " — " << capacity(h.cache[i]) << '\n';
     }
