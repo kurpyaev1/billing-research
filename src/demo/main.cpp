@@ -1,4 +1,9 @@
 #include "demo.hpp"
+#include "hardware.hpp"
+
+#ifdef _WIN64
+#include <windows.h>
+#endif
 
 #include "cpu_research/tariff.hpp"
 
@@ -101,6 +106,7 @@ int choice(std::string_view prompt, int maximum) {
 void run() {
     std::cout << "Тарификационные вычисления на многоядерных процессорах\n"
                  "с учётом иерархии памяти\n";
+    show_hardware();
     constexpr std::array<std::size_t, 3> sizes{4096, 100000, 1000000};
     for (;;) {
         std::cout << R"(
@@ -133,6 +139,10 @@ void run() {
 }  // namespace demo
 
 int main() {
+#ifdef _WIN64
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+#endif
     try {
         demo::run();
     } catch (const demo::EndOfInput&) {

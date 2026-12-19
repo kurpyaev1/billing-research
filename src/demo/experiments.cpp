@@ -1,4 +1,5 @@
 #include "demo.hpp"
+#include "hardware.hpp"
 
 #include "cpu_research/layout_access_branch.hpp"
 #include "cpu_research/layout_parallel_experiment.hpp"
@@ -9,7 +10,6 @@
 #include <cstdint>
 #include <iomanip>
 #include <iostream>
-#include <sched.h>
 #include <span>
 #include <stdexcept>
 #include <vector>
@@ -104,21 +104,16 @@ void compare(std::string_view first, std::string_view second,
 
 void threads(const Rows& rows) {
     std::cout << "\nОдин поток обрабатывает весь массив. Два потока делят его на участки.\n";
-    cpu_set_t allowed;
-    if (sched_getaffinity(0, sizeof(allowed), &allowed) != 0) {
-        std::cout << "Не удалось определить доступные процессоры. Опыт недоступен.\n";
-        return;
-    }
-    std::vector<int> cpus;
-    for (int i = 0; i < CPU_SETSIZE && cpus.size() < 2; ++i) {
-        if (CPU_ISSET(i, &allowed)) cpus.push_back(i);
-    }
-    if (cpus.size() < 2) {
+    const auto& h = hardware();
+    if (h.cpus.size() < 2) {
         std::cout << "Для опыта нужны два доступных логических процессора.\n";
         return;
     }
-    std::cout << "Логические процессоры " << cpus[0] << " и " << cpus[1]
-              << " могут относиться к одному ядру.\n";
+    const std::array cpus{h.cpus.front(), h.second_cpu >= 0 ? h.second_cpu : h.cpus[1]};
+    std::cout << "Логические процессоры " << cpus[0] << " и " << cpus[1] << ". ";
+    if (h.second_cpu >= 0) std::cout << "Выбраны разные физические ядра.\n";
+    else if (h.cores == 1) std::cout << "Оба потока используют одно физическое ядро.\n";
+    else std::cout << "Расположение на физических ядрах неизвестно.\n";
     const auto ranges = calc::split_aligned_ranges(rows.size(), 2);
     std::cout << "При двух потоках первый обрабатывает записи с 1 по " << ranges[0].end
               << ", второй — с " << ranges[1].begin + 1 << " по " << ranges[1].end << ".\n";
@@ -136,6 +131,7 @@ void threads(const Rows& rows) {
 }  // namespace
 
 void experiment(Topic topic, std::size_t count) {
+    show_working_set(count, topic == Topic::locality);
     if (topic == Topic::branch) {
         std::cout << "\nЧитаем массив подряд. В половине записей q = 0, в остальных q = 7.\n"
                      "При q = 0 программа пропускает деление. Изменим порядок значений.\n";

@@ -15,12 +15,14 @@
 #include <utility>
 #include <vector>
 
-#if !defined(__linux__) || !defined(__x86_64__)
-#error "CP-1 stage 14 requires x86-64 Linux."
-#endif
-
+#if defined(_WIN64)
+#include <windows.h>
+#elif defined(__linux__) && defined(__x86_64__)
 #include <pthread.h>
 #include <sched.h>
+#else
+#error "Parallel workers require x86-64 Linux or Windows."
+#endif
 #include <emmintrin.h>
 
 namespace cpu_research::experimental {
@@ -90,6 +92,22 @@ void calculate_soa_slice(const SoAInputs& soa, std::span<std::int64_t> output,
     }
 }
 
+#ifdef _WIN64
+constexpr int cpu_capacity = std::numeric_limits<DWORD_PTR>::digits;
+
+void pin_and_check_thread(int logical_cpu) {
+    // IDs are local to the current Windows processor group.
+    const auto mask = DWORD_PTR{1} << logical_cpu;
+    GROUP_AFFINITY observed{};
+    const auto thread = GetCurrentThread();
+    if (!SetThreadAffinityMask(thread, mask) ||
+        !GetThreadGroupAffinity(thread, &observed) || observed.Mask != mask) {
+        throw std::runtime_error("Failed to pin or verify Windows worker");
+    }
+}
+#else
+constexpr int cpu_capacity = CPU_SETSIZE;
+
 void pin_and_check_thread(int logical_cpu) {
     if (logical_cpu < 0 || logical_cpu >= CPU_SETSIZE) {
         throw std::invalid_argument("Logical CPU outside cpu_set_t capacity");
@@ -112,6 +130,8 @@ void pin_and_check_thread(int logical_cpu) {
         throw std::runtime_error("Failed to verify worker CPU affinity");
     }
 }
+
+#endif
 
 } // namespace
 
@@ -180,7 +200,7 @@ ParallelMeasurement measure_parallel(std::span<const TariffInput> aos,
         throw std::invalid_argument("Stage 14 accepts 1..4 workers");
     }
     for (std::size_t i = 0; i < logical_cpus.size(); ++i) {
-        if (logical_cpus[i] < 0 || logical_cpus[i] >= CPU_SETSIZE) {
+        if (logical_cpus[i] < 0 || logical_cpus[i] >= cpu_capacity) {
             throw std::invalid_argument("Invalid logical CPU identifier");
         }
         for (std::size_t j = 0; j < i; ++j) {

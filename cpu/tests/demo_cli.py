@@ -1,12 +1,35 @@
 """Exercise the actual console application. No speed or machine model is assumed."""
 import os
 import re
+import shutil
+import tempfile
+from pathlib import Path
 import subprocess
 import sys
 import unittest
 
 
 PROGRAM, SCENARIO = sys.argv[1:]
+
+
+def affinity():
+    if os.name != "nt":
+        return os.sched_getaffinity(0)
+    import ctypes as c
+    mask, system = c.c_size_t(), c.c_size_t()
+    if not c.windll.kernel32.GetProcessAffinityMask(c.c_void_p(-1), c.byref(mask), c.byref(system)):
+        raise c.WinError()
+    return {i for i in range(mask.value.bit_length()) if mask.value & (1 << i)}
+
+
+def restrict(cpus):
+    if os.name != "nt":
+        os.sched_setaffinity(0, cpus)
+        return
+    import ctypes as c
+    mask = c.c_size_t(sum(1 << cpu for cpu in cpus))
+    if not c.windll.kernel32.SetProcessAffinityMask(c.c_void_p(-1), mask):
+        raise c.WinError()
 
 
 class Demo(unittest.TestCase):
@@ -69,22 +92,58 @@ class Demo(unittest.TestCase):
         self.check_pair(6, ("Скалярный расчёт", "Векторный расчёт SSE2"))
 
     def test_threads(self):
-        if len(os.sched_getaffinity(0)) >= 2:
+        if len(affinity()) >= 2:
             self.check_pair(7, ("Один поток —", "Два потока —"))
         else:
             self.test_single_cpu()
 
     def test_single_cpu(self):
         # Restrict only this test process and the child it launches.
-        cpus = os.sched_getaffinity(0)
+        cpus = affinity()
         try:
-            os.sched_setaffinity(0, {min(cpus)})
+            restrict({min(cpus)})
             text = self.session("7\n1\n0\n")
         finally:
-            os.sched_setaffinity(0, cpus)
+            restrict(cpus)
         self.assertIn("нужны два доступных логических процессора", text)
         self.assertNotIn("Отношение времени", text)
         self.assertEqual(text.count("Учебное меню"), 2)
+
+    def test_hardware(self):
+        text = self.session("0\n")
+        self.assertIn("Windows x86-64" if os.name == "nt" else "Linux x86-64", text)
+        self.assertIn("Доступно логических процессоров — " + str(len(affinity())) + "\n", text)
+        self.assertRegex(text, r"Процессор — .+")
+        self.assertRegex(text, r"Доступно физических ядер — ([1-9]\d*|нет данных)")
+        for name in ("L1 данных", "L1 инструкций", "L2", "L3"):
+            self.assertRegex(text, name + r" — (\d+ (КиБ|МиБ|байт)|нет данных)")
+
+    def test_working_set(self):
+        text = self.session("3\n1\n4\n1\n0\n")
+        self.assertIn("Всего — 131072 байт (32 байт на запись)", text)
+        self.assertIn("индексы — 16384 байт", text)
+        self.assertIn("Всего — 147456 байт (36 байт на запись)", text)
+        for part, size in zip(text.split("Рабочий набор одного прохода")[1:], (131072, 147456)):
+            for name in ("L1 данных", "L2", "L3"):
+                line = next(s for s in part.splitlines() if s.startswith("  " + name + " — "))
+                if "нет данных" in line:
+                    continue
+                value, unit = line.split(" — ")[1].split(",")[0].split()
+                limit = int(value) * {"байт": 1, "КиБ": 1024, "МиБ": 1048576}[unit]
+                self.assertIn("больше ёмкости" if size > limit else "не превышает ёмкость", line)
+
+    def test_portable(self):
+        # Start the single deliverable in isolation, including a non-ASCII path.
+        with tempfile.TemporaryDirectory(prefix="КП 1 ") as directory:
+            exe = Path(shutil.copy2(PROGRAM, directory))
+            env = dict(os.environ, PATH="")
+            commands = "2\n\n" + "".join(f"{topic}\n1\n" for topic in range(3, 8)) + "0\n"
+            result = subprocess.run([str(exe)], input=commands, cwd=directory, env=env,
+                                    capture_output=True, encoding="utf-8", timeout=20)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("38000 коп.", result.stdout)
+            self.assertEqual(result.stdout.count("Поэлементная сверка"), 5 if len(affinity()) > 1 else 4)
+            self.assertEqual(os.listdir(directory), [exe.name])
 
     def test_quiz(self):
         answers = "2\n1\n3\n1\n2\n3\n1\n2\n3\n2\n"
