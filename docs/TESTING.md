@@ -1,6 +1,6 @@
 # Проверка корректности
 
-[Сборка и запуск CTest](../README.md) требуют установленного GoogleTest. CMake ищет пакет в системе. При `BUILD_TESTING=OFF` полная проверка через CTest и цель `run_layout_final_validation` недоступны.
+Для [полной сборки и запуска CTest в Linux](BUILD.md) установите GoogleTest. В Windows тесты учебного режима используют Python 3 и собранный исполняемый файл. При `BUILD_TESTING=OFF` полная проверка через CTest и цель `run_layout_final_validation` недоступны.
 
 ## Состав проверок в Linux
 
