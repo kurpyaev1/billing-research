@@ -28,3 +28,21 @@ if(BUILD_TESTING)
 endif()
 
 include(cmake/layout-targets.cmake)
+
+# Interactive teaching mode uses the same executors as the experiments.
+add_executable(billing_demo
+    src/demo/main.cpp
+    src/demo/experiments.cpp
+    src/demo/quiz.cpp
+)
+target_link_libraries(billing_demo PRIVATE cpu_access_branch cpu_layout_parallel_exp)
+
+if(BUILD_TESTING)
+    add_dependencies(run_layout_final_validation billing_demo)
+    foreach(scenario IN ITEMS menu formula invalid layout locality branch simd threads single_cpu quiz)
+        add_test(NAME BillingDemo.${scenario}
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/cpu/tests/demo_cli.py"
+                    "$<TARGET_FILE:billing_demo>" "${scenario}")
+        set_tests_properties(BillingDemo.${scenario} PROPERTIES TIMEOUT 30)
+    endforeach()
+endif()
