@@ -18,4 +18,50 @@ jobs:
       - name: Build
         run: cmake --build build/Release --parallel 2
       - name: CTest
-        run: ctest --test-dir build/Release --output-on-failure --parallel 2
+        run: ctest --test-dir build/Release --output-on-failure --parallel 2 --no-tests=error
+      - name: Verify static Linux executable
+        run: |
+          file build/Release/billing_demo
+          if readelf -d build/Release/billing_demo | grep -q NEEDED; then exit 1; fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: billing-demo-linux-x64
+          path: build/Release/billing_demo
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: msys2/setup-msys2@v2
+        id: msys
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-gcc
+      - name: Select UCRT64 toolchain
+        run: |
+          "${{ steps.msys.outputs.msys2-location }}\ucrt64\bin" >> $env:GITHUB_PATH
+      - name: Configure Windows demo
+        run: cmake -S . -B build/Release -G Ninja -DCMAKE_CXX_COMPILER=g++ -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - name: Build
+        run: cmake --build build/Release --parallel 2
+      - name: CTest
+        run: ctest --test-dir build/Release --output-on-failure --no-tests=error
+      - name: Check that the EXE imports only system libraries
+        run: |
+          $imports = & objdump -p build/Release/billing_demo.exe | Select-String 'DLL Name: (.+)'
+          if ($LASTEXITCODE -ne 0 -or !$imports) { throw 'Cannot inspect EXE imports' }
+          foreach ($item in $imports) {
+            $dll = $item.Matches[0].Groups[1].Value.Trim()
+            Write-Output $dll
+            if ($dll -notmatch '^(api-ms-win-|ext-ms-win-)' -and
+                !(Test-Path "$env:SystemRoot\System32\$dll")) { throw "Non-system DLL: $dll" }
+          }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: billing-demo-windows-x64
+          path: build/Release/billing_demo.exe
+          if-no-files-found: error
